@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "solobot-vkteams"
+version = "0.1.0"
+description = "Async framework for VK Teams bots (aiogram-style)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+authors = [
+    { name = "Evgeniy Solovev", email = "admin@solo-log.ru" },
+]
+keywords = ["vkteams", "bot", "async", "framework", "vk-teams", "myteam"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Communications :: Chat",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Typing :: Typed",
+]
+dependencies = [
+    "aiohttp>=3.9",
+]
+
+[project.urls]
+Homepage = "https://solo-log.ru/projects/solobot-vkteams"
+Repository = "https://github.com/gold-goblin/solobot-vkteams"
+"Bug Tracker" = "https://github.com/gold-goblin/solobot-vkteams/issues"
+Changelog = "https://github.com/gold-goblin/solobot-vkteams/releases"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "mypy>=1.8", "ruff>=0.3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["solobot_vkteams"]
