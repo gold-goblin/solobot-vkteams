@@ -8,6 +8,7 @@
 - **Фильтры** — `Command`, `Regexp`, `ChatTypeFilter`, `CallbackData`, `HasFile`, `HasImage`, `IsReply`, `IsForward` и другие
 - **Magic Filter** — цепочки атрибутов вида `F.text.startswith("привет")`
 - **FSM** — конечный автомат с `State` / `StatesGroup` и подключаемым хранилищем (`MemoryStorage`)
+- **Треды (Threads)** — создание и работа с обсуждениями в чатах
 - **Middleware** — внешние и внутренние middleware для каждого роутера
 - **Inline-клавиатуры** — удобный API для построения кнопок
 - **Полностью асинхронный** — построен на `aiohttp`
@@ -80,6 +81,25 @@ async def process_name(event: Message, bot: Bot, state: FSMContext):
     await state.update_data(name=event.text)
     await state.set_state(Form.age)
     await event.answer("Сколько вам лет?")
+```
+
+## Треды (Threads)
+
+```python
+from solobot_vkteams import Thread
+
+# Создание треда
+@router.message(Command("createthread"))
+async def cmd_create_thread(event: Message, bot: Bot):
+    thread = await event.add_thread()
+    await thread.send_text("👋 Обсуждение начато!")
+
+# Отправка сообщения в тред
+await bot.send_text(
+    chat_id=chat_id,
+    thread_id=thread_id,
+    text="Сообщение в треде"
+)
 ```
 
 ## Требования

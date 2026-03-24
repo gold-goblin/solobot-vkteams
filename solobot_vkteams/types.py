@@ -46,6 +46,16 @@ class Message:
             self.chat.chat_id, text, reply_msg_id=self.msg_id, **kwargs
         )
 
+    async def add_thread(self) -> Thread:
+        """Создаёт тред (обсуждение) к этому сообщению.
+        
+        Returns:
+            Thread: Объект созданного треда с thread_id
+        """
+        if self._bot is None:
+            raise RuntimeError("Bot is not injected into this Message")
+        return await self._bot.add_thread(self.chat.chat_id, self.msg_id)
+
 
 @dataclass
 class CallbackQuery:
@@ -87,6 +97,53 @@ class ChatInfoChanged:
     _bot: Bot | None = field(default=None, repr=False)
 
 
+@dataclass
+class Thread:
+    """Представляет тред (обсуждение) в чате."""
+    thread_id: str
+    chat_id: str | None = None
+    _bot: Bot | None = field(default=None, repr=False)
+
+    async def send_text(self, text: str, **kwargs: Any) -> dict[str, Any]:
+        """Отправляет текстовое сообщение в этот тред.
+        
+        Args:
+            text: Текст сообщения
+            **kwargs: Дополнительные параметры (parse_mode, inline_keyboard_markup и т.д.)
+            
+        Returns:
+            dict: Ответ API
+            
+        Raises:
+            RuntimeError: Если chat_id или bot не установлены
+        """
+        if self._bot is None:
+            raise RuntimeError("Bot is not injected into this Thread")
+        if self.chat_id is None:
+            raise RuntimeError("Chat ID is not set for this Thread")
+        return await self._bot.send_text(
+            chat_id=self.chat_id,
+            text=text,
+            thread_id=self.thread_id,
+            **kwargs
+        )
+
+
+@dataclass
+class Subscriber:
+    """Представляет подписчика треда."""
+    user_id: str
+    _bot: Bot | None = field(default=None, repr=False)
+
+
+@dataclass
+class ThreadSubscribers:
+    """Список подписчиков треда с информацией о пагинации."""
+    subscribers: list[Subscriber] = field(default_factory=list)
+    cursor: str | None = None
+    _bot: Bot | None = field(default=None, repr=False)
+
+
 def _parse_chat(data: dict[str, Any]) -> Chat:
     return Chat(
         chat_id=data.get("chatId", ""),
@@ -109,6 +166,27 @@ def _parse_users(data: list[dict[str, Any]] | None) -> list[User]:
     if not data:
         return []
     return [u for d in data if (u := _parse_user(d)) is not None]
+
+
+def _parse_subscriber(data: dict[str, Any]) -> Subscriber | None:
+    """Парсит подписчика из данных API."""
+    user_id = data.get("userId") or data.get("sn")
+    if not user_id:
+        return None
+    return Subscriber(user_id=user_id)
+
+
+def _parse_thread_subscribers(data: dict[str, Any]) -> ThreadSubscribers:
+    """Парсит список подписчиков треда из данных API."""
+    subscribers_data = data.get("subscribers", [])
+    subscribers = [
+        s for d in subscribers_data
+        if (s := _parse_subscriber(d)) is not None
+    ]
+    return ThreadSubscribers(
+        subscribers=subscribers,
+        cursor=data.get("cursor"),
+    )
 
 
 Event = Message | CallbackQuery | ChatMembersEvent | PinEvent | ChatInfoChanged

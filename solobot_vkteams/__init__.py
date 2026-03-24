@@ -1,11 +1,11 @@
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .bot import Bot
 from .dispatcher import Dispatcher
 from .router import Router
 from .enums import EventType, ChatType, ParseMode, Parts, StyleType
 from .keyboard import InlineKeyboardMarkup, InlineKeyboardButton
-from .types import Message, CallbackQuery, ChatMembersEvent, PinEvent, ChatInfoChanged, User, Chat, Event
+from .types import Message, CallbackQuery, ChatMembersEvent, PinEvent, ChatInfoChanged, User, Chat, Event, Thread, ThreadSubscribers, Subscriber
 from .filters import (
     F,
     BaseFilter,

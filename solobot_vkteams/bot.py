@@ -86,6 +86,7 @@ class Bot:
         inline_keyboard_markup: Any = None,
         parse_mode: str | None = None,
         format_: Any = None,
+        thread_id: str | None = None,
     ) -> dict[str, Any]:
         if parse_mode and format_:
             raise ValueError("Cannot use format and parseMode at the same time")
@@ -98,6 +99,7 @@ class Bot:
             "inlineKeyboardMarkup": _kb_json(inline_keyboard_markup),
             "parseMode": parse_mode,
             "format": _fmt_json(format_),
+            "threadId": thread_id,
         })
 
     async def send_file(
@@ -112,6 +114,7 @@ class Bot:
         inline_keyboard_markup: Any = None,
         parse_mode: str | None = None,
         format_: Any = None,
+        thread_id: str | None = None,
     ) -> dict[str, Any]:
         if parse_mode and format_:
             raise ValueError("Cannot use format and parseMode at the same time")
@@ -125,6 +128,7 @@ class Bot:
             "inlineKeyboardMarkup": _kb_json(inline_keyboard_markup),
             "parseMode": parse_mode,
             "format": _fmt_json(format_),
+            "threadId": thread_id,
         }
         if file is not None:
             data = aiohttp.FormData()
@@ -141,6 +145,7 @@ class Bot:
         forward_chat_id: str | None = None,
         forward_msg_id: str | None = None,
         inline_keyboard_markup: Any = None,
+        thread_id: str | None = None,
     ) -> dict[str, Any]:
         params = {
             "chatId": chat_id,
@@ -149,6 +154,7 @@ class Bot:
             "forwardChatId": forward_chat_id,
             "forwardMsgId": forward_msg_id,
             "inlineKeyboardMarkup": _kb_json(inline_keyboard_markup),
+            "threadId": thread_id,
         }
         if file is not None:
             data = aiohttp.FormData()
@@ -314,3 +320,69 @@ class Bot:
         return await self._request("GET", "chats/sendActions", params={
             "chatId": chat_id, "actions": actions,
         })
+
+    # --- Треды (Threads) ---
+
+    async def add_thread(self, chat_id: str, msg_id: str) -> "Thread":
+        """Создаёт тред (обсуждение) к указанному сообщению.
+        
+        Args:
+            chat_id: ID чата
+            msg_id: ID сообщения, к которому создаётся тред
+            
+        Returns:
+            Thread: Объект треда с thread_id
+        """
+        from .types import Thread
+
+        result = await self._request("GET", "chats/addThread", params={
+            "chatId": chat_id,
+            "msgId": msg_id,
+        })
+        thread_id = result.get("threadId", "")
+        return Thread(thread_id=thread_id, chat_id=chat_id, _bot=self)
+
+    async def autosubscribe_to_threads(
+        self, chat_id: str, enable: bool = True, with_existing: bool = False
+    ) -> dict[str, Any]:
+        """Включает/выключает автоподписку на треды в чате.
+        
+        Args:
+            chat_id: ID чата
+            enable: Включить или выключить автоподписку
+            with_existing: Если True, бот также подпишется на уже существующие треды
+            
+        Returns:
+            dict: Ответ API
+        """
+        return await self._request("GET", "chats/autosubscribeToThreads", params={
+            "chatId": chat_id,
+            "enable": "true" if enable else "false",
+            "withExisting": "true" if with_existing else "false",
+        })
+
+    async def get_thread_subscribers(
+        self, thread_id: str, cursor: str | None = None, page_size: int | None = None
+    ) -> "ThreadSubscribers":
+        """Получает список подписчиков треда.
+        
+        Args:
+            thread_id: ID треда
+            cursor: Курсор для пагинации (опционально)
+            page_size: Размер страницы (опционально)
+            
+        Returns:
+            ThreadSubscribers: Список подписчиков и курсор для следующей страницы
+        """
+        from .types import ThreadSubscribers, _parse_thread_subscribers
+
+        params: dict[str, Any] = {"threadId": thread_id}
+        if cursor is not None:
+            params["cursor"] = cursor
+        if page_size is not None:
+            params["pageSize"] = page_size
+
+        result = await self._request("GET", "chats/getThreadSubscribers", params=params)
+        subscribers = _parse_thread_subscribers(result)
+        subscribers._bot = self
+        return subscribers
