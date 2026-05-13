@@ -96,8 +96,7 @@ async def cmd_create_thread(event: Message, bot: Bot):
 
 # Отправка сообщения в тред
 await bot.send_text(
-    chat_id=chat_id,
-    thread_id=thread_id,
+    chat_id=thread_id,
     text="Сообщение в треде"
 )
 ```

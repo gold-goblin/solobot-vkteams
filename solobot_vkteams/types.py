@@ -115,16 +115,57 @@ class Thread:
             dict: Ответ API
             
         Raises:
-            RuntimeError: Если chat_id или bot не установлены
+            RuntimeError: Если bot не установлен или thread_id отсутствует
         """
         if self._bot is None:
             raise RuntimeError("Bot is not injected into this Thread")
-        if self.chat_id is None:
-            raise RuntimeError("Chat ID is not set for this Thread")
+        if not self.thread_id:
+            raise RuntimeError("Thread ID is not set for this Thread")
         return await self._bot.send_text(
-            chat_id=self.chat_id,
+            chat_id=self.thread_id,
             text=text,
-            thread_id=self.thread_id,
+            **kwargs
+        )
+
+    async def send_file(self, **kwargs: Any) -> dict[str, Any]:
+        """Отправляет файл в этот тред.
+        
+        Args:
+            **kwargs: Дополнительные параметры (file_id, file, caption и т.д.)
+            
+        Returns:
+            dict: Ответ API
+            
+        Raises:
+            RuntimeError: Если bot не установлен или thread_id отсутствует
+        """
+        if self._bot is None:
+            raise RuntimeError("Bot is not injected into this Thread")
+        if not self.thread_id:
+            raise RuntimeError("Thread ID is not set for this Thread")
+        return await self._bot.send_file(
+            chat_id=self.thread_id,
+            **kwargs
+        )
+
+    async def send_voice(self, **kwargs: Any) -> dict[str, Any]:
+        """Отправляет голосовое сообщение в этот тред.
+        
+        Args:
+            **kwargs: Дополнительные параметры (file_id, file и т.д.)
+            
+        Returns:
+            dict: Ответ API
+            
+        Raises:
+            RuntimeError: Если bot не установлен или thread_id отсутствует
+        """
+        if self._bot is None:
+            raise RuntimeError("Bot is not injected into this Thread")
+        if not self.thread_id:
+            raise RuntimeError("Thread ID is not set for this Thread")
+        return await self._bot.send_voice(
+            chat_id=self.thread_id,
             **kwargs
         )
 

@@ -175,11 +175,10 @@ async def cmd_send_to_thread(event: Message, bot: Bot):
     text = parts[2].strip()
     
     try:
-        # Отправка через Bot API
+        # Отправка через Bot API: thread_id передаём как chat_id
         await bot.send_text(
-            chat_id=event.chat.chat_id,
+            chat_id=thread_id,
             text=text,
-            thread_id=thread_id,
         )
         await event.answer(f"✅ Сообщение отправлено в тред {thread_id}")
     except Exception as e:

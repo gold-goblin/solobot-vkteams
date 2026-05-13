@@ -86,7 +86,6 @@ class Bot:
         inline_keyboard_markup: Any = None,
         parse_mode: str | None = None,
         format_: Any = None,
-        thread_id: str | None = None,
     ) -> dict[str, Any]:
         if parse_mode and format_:
             raise ValueError("Cannot use format and parseMode at the same time")
@@ -99,7 +98,6 @@ class Bot:
             "inlineKeyboardMarkup": _kb_json(inline_keyboard_markup),
             "parseMode": parse_mode,
             "format": _fmt_json(format_),
-            "threadId": thread_id,
         })
 
     async def send_file(
@@ -114,7 +112,6 @@ class Bot:
         inline_keyboard_markup: Any = None,
         parse_mode: str | None = None,
         format_: Any = None,
-        thread_id: str | None = None,
     ) -> dict[str, Any]:
         if parse_mode and format_:
             raise ValueError("Cannot use format and parseMode at the same time")
@@ -128,7 +125,6 @@ class Bot:
             "inlineKeyboardMarkup": _kb_json(inline_keyboard_markup),
             "parseMode": parse_mode,
             "format": _fmt_json(format_),
-            "threadId": thread_id,
         }
         if file is not None:
             data = aiohttp.FormData()
@@ -145,7 +141,6 @@ class Bot:
         forward_chat_id: str | None = None,
         forward_msg_id: str | None = None,
         inline_keyboard_markup: Any = None,
-        thread_id: str | None = None,
     ) -> dict[str, Any]:
         params = {
             "chatId": chat_id,
@@ -154,7 +149,6 @@ class Bot:
             "forwardChatId": forward_chat_id,
             "forwardMsgId": forward_msg_id,
             "inlineKeyboardMarkup": _kb_json(inline_keyboard_markup),
-            "threadId": thread_id,
         }
         if file is not None:
             data = aiohttp.FormData()
@@ -335,7 +329,7 @@ class Bot:
         """
         from .types import Thread
 
-        result = await self._request("GET", "chats/addThread", params={
+        result = await self._request("GET", "threads/add", params={
             "chatId": chat_id,
             "msgId": msg_id,
         })
@@ -355,7 +349,7 @@ class Bot:
         Returns:
             dict: Ответ API
         """
-        return await self._request("GET", "chats/autosubscribeToThreads", params={
+        return await self._request("GET", "threads/autosubscribe", params={
             "chatId": chat_id,
             "enable": "true" if enable else "false",
             "withExisting": "true" if with_existing else "false",
@@ -382,7 +376,7 @@ class Bot:
         if page_size is not None:
             params["pageSize"] = page_size
 
-        result = await self._request("GET", "chats/getThreadSubscribers", params=params)
+        result = await self._request("GET", "threads/subscribers/get", params=params)
         subscribers = _parse_thread_subscribers(result)
         subscribers._bot = self
         return subscribers
